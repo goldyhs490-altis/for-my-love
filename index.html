@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Good Night, Bhagyashiri Ji</title>
+    <style>
+        /* CSS for Styling */
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden; 
+        }
+
+        /* Main container for video and content - Flex for vertical/horizontal centering */
+        .background-container {
+            height: 100%;
+            width: 100%;
+            position: relative; 
+            display: flex;
+            justify-content: center; /* Horizontally center */
+            align-items: center; /* Vertically center */
+        }
+
+        /* Video as Background */
+        #video-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+            z-index: 1; 
+        }
+
+        /* Overlay for text readability */
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.65); 
+            z-index: 2; 
+        }
+
+        /* Main Content Box for Messages */
+        .card-content {
+            position: relative; 
+            z-index: 3; 
+            text-align: center;
+            color: #fff; 
+            padding: 30px;
+            border-radius: 15px;
+            background-color: rgba(0, 0, 50, 0.7); 
+            box-shadow: 0 0 40px rgba(135, 206, 250, 0.8); 
+            max-width: 90%;
+            min-width: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease-in-out;
+            opacity: 0; /* Initially hidden */
+        }
+        
+        .card-content.visible {
+            opacity: 1; /* Made visible after button click */
+        }
+
+        /* Message Display Area */
+        #message-container {
+            min-height: 50px; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .message-line {
+            position: absolute; 
+            font-size: 1.8em; 
+            font-style: italic;
+            font-weight: 400;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out; 
+            margin: 0;
+            padding: 0 10px;
+            max-width: 90%;
+        }
+
+        .message-line.active {
+            opacity: 1;
+        }
+
+        .final-message {
+            margin-top: 30px;
+            font-size: 3em; 
+            font-weight: bold;
+            color: #FFD700; 
+            opacity: 0;
+            transition: opacity 3s ease-in-out 1s; 
+            text-shadow: 0 0 15px rgba(255, 255, 0, 0.7);
+        }
+
+        .final-message.active {
+            opacity: 1;
+        }
+
+        /* Starter Button and Text Styling */
+        #start-area {
+            position: absolute;
+            z-index: 4; /* Sabse upar */
+            text-align: center;
+            transition: opacity 0.5s ease-out;
+        }
+
+        #start-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 80px; /* Big Heart */
+            color: #FF69B4; /* Pink Heart */
+            transition: transform 0.2s;
+            text-shadow: 0 0 10px rgba(255, 105, 180, 0.8);
+        }
+
+        #start-button:hover {
+            transform: scale(1.1);
+        }
+
+        #start-text {
+            color: #fff;
+            font-size: 1.5em;
+            margin-top: 10px;
+            padding: 10px 20px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 5px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="background-container">
+    <video autoplay loop muted id="video-background">
+        <source src="270563_medium.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+
+    <div class="video-overlay"></div>
+
+    <audio id="background-music" loop>
+        <source src="Banjaara.mp3" type="audio/mp3">
+    </audio>
+
+    <div id="start-area">
+        <button id="start-button">❤️</button>
+        <div id="start-text">This is for you my baby</div>
+    </div>
+
+    <div class="card-content" id="card-content">
+        <div id="message-container">
+            </div>
+
+        <div id="final-message" class="final-message">
+            I Love You and Good Night, Bhagyashiri Ji!
+        </div>
+    </div>
+</div>
+
+<script>
+    const loveLetterLines = [
+        "My dearest Bhagyashiri ji,",
+        "thank you soo much for being there with me.",
+        "mera har cheeze mein saath dene ke liye.",
+        "har waqat mere saath khadne ke liye.",
+        "and ajj jo humne cake bnaya man to kar raha hai.",
+        "man to kar raha hai aapne bacho ke liye rakh luu.",
+        "btaau ki kaise itna door reh kar bhi.",
+        "humne kaise pyaar se kuch bnaya.",
+        "but tab tak khraab ho jayega.",
+        "usse aacha meri tummy mein jaye yeh.",
+        "ajj sab kuch perfect tha bas kami thi to ek cheze ki.",
+        "tumhari mere baby i am wating jab hum dono yeh sab planings kare.",
+        "saath mein.",
+        "I LOVE YOU SOO MUCH.",
+        "You are everything to me."
+    ];
+
+    const music = document.getElementById('background-music');
+    const startButton = document.getElementById('start-button');
+    const startArea = document.getElementById('start-area');
+    const cardContent = document.getElementById('card-content');
+    const container = document.getElementById('message-container');
+    const finalMessage = document.getElementById('final-message');
+    const videoBackground = document.getElementById('video-background');
+    const displayDuration = 5000; // 5 seconds gap (5000 milliseconds)
+    let currentIndex = 0;
+
+    // 1. Initialize all lines in the DOM
+    loveLetterLines.forEach((line, index) => {
+        const lineElement = document.createElement('div');
+        lineElement.className = 'message-line';
+        lineElement.id = 'line-' + index;
+        lineElement.textContent = line;
+        container.appendChild(lineElement);
+    });
+
+    const lineElements = container.querySelectorAll('.message-line');
+
+    // 2. Function to handle the sequence
+    function showNextLine() {
+        if (currentIndex < lineElements.length) {
+            const currentLine = lineElements[currentIndex];
+            
+            // 1. Activate the current line (Appear)
+            currentLine.classList.add('active');
+
+            // 2. Schedule the deactivation (Disappear)
+            setTimeout(() => {
+                currentLine.classList.remove('active');
+            }, displayDuration); 
+
+            // 3. Schedule the next line (Wait for disappear time + a small buffer)
+            setTimeout(showNextLine, displayDuration + 1500); 
+
+            currentIndex++;
+
+        } else {
+            // Show the final message
+            setTimeout(() => {
+                finalMessage.classList.add('active');
+            }, displayDuration + 1500); 
+        }
+    }
+
+    // 3. Handle the Start Button Click
+    startButton.addEventListener('click', () => {
+        // A. Hide the button and text (Fade out)
+        startArea.style.opacity = '0';
+        
+        // B. Start Music, Unmute Video, and Show Card after fade out
+        setTimeout(() => {
+            // Hide completely
+            startArea.style.display = 'none'; 
+            
+            // Show the card content
+            cardContent.classList.add('visible');
+            
+            // Play Music
+            music.play().catch(error => {
+                console.log("Audio playback failed:", error);
+                // Note: Browser restrictions may sometimes require a second click for media to play.
+            });
+            
+            // Unmute the video background (optional, for effect)
+            videoBackground.muted = false; 
+
+            // Start the message sequence
+            setTimeout(showNextLine, 500); 
+        }, 500); // 0.5s delay to match the fade-out transition
+    });
+
+</script>
+
+</body>
+</html>
